@@ -1,4 +1,4 @@
-import { Float, RoundedBox } from '@react-three/drei'
+import { RoundedBox } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
 import * as THREE from 'three'
@@ -16,6 +16,7 @@ const VOICE_BAR_X = [-0.22, -0.11, 0, 0.11, 0.22]
 export const RobotAvatar = ({ agent, expression }: RobotAvatarProps) => {
   const robot = useRef<THREE.Group>(null)
   const head = useRef<THREE.Group>(null)
+  const torso = useRef<THREE.Group>(null)
   const leftArm = useRef<THREE.Group>(null)
   const rightArm = useRef<THREE.Group>(null)
   const coreRing = useRef<THREE.Mesh>(null)
@@ -36,44 +37,59 @@ export const RobotAvatar = ({ agent, expression }: RobotAvatarProps) => {
     const t = state.clock.elapsedTime
     if (!robot.current || !head.current) return
 
-    // Smooth floating & breathing
-    robot.current.position.y = -0.95 + Math.sin(t * 1.25) * 0.05
+    // El cuerpo combina levitación, respiración y una inclinación mínima.
+    // Todo se amortigua para no sentirse robótico ni reaccionar de forma brusca al cursor.
+    const floatY = Math.sin(t * 0.92) * 0.045 + Math.sin(t * 1.7) * 0.012
+    robot.current.position.y = THREE.MathUtils.damp(robot.current.position.y, -0.95 + floatY, 3.2, delta)
+    robot.current.rotation.z = THREE.MathUtils.damp(robot.current.rotation.z, Math.sin(t * 0.62) * 0.012, 2.8, delta)
 
     // Cursor tracking on head
-    const targetRotY = state.pointer.x * 0.36
-    const targetRotX = -state.pointer.y * 0.14 + (expression === 'thinking' ? -0.06 : 0)
-    const targetRotZ = expression === 'thinking' ? 0.06 : state.pointer.x * -0.04
-    head.current.rotation.y = THREE.MathUtils.damp(head.current.rotation.y, targetRotY, 4.5, delta)
-    head.current.rotation.x = THREE.MathUtils.damp(head.current.rotation.x, targetRotX, 4.5, delta)
-    head.current.rotation.z = THREE.MathUtils.damp(head.current.rotation.z, targetRotZ, 4, delta)
+    const targetRotY = state.pointer.x * 0.28 + Math.sin(t * 0.38) * 0.018
+    const targetRotX = -state.pointer.y * 0.11 + (expression === 'thinking' ? -0.075 : 0)
+    const targetRotZ = expression === 'thinking' ? 0.055 : state.pointer.x * -0.026
+    head.current.rotation.y = THREE.MathUtils.damp(head.current.rotation.y, targetRotY, 3.6, delta)
+    head.current.rotation.x = THREE.MathUtils.damp(head.current.rotation.x, targetRotX, 3.6, delta)
+    head.current.rotation.z = THREE.MathUtils.damp(head.current.rotation.z, targetRotZ, 3.4, delta)
+
+    if (torso.current) {
+      const breathing = 1 + Math.sin(t * 1.2) * 0.012
+      torso.current.scale.y = THREE.MathUtils.damp(torso.current.scale.y, breathing, 3, delta)
+      torso.current.rotation.y = THREE.MathUtils.damp(torso.current.rotation.y, state.pointer.x * 0.035, 2.8, delta)
+    }
 
     // Subtle articulated arm sway
     if (leftArm.current && rightArm.current) {
-      const sway = Math.sin(t * 1.25 + 0.6) * 0.035
-      const speakLift = expression === 'speaking' ? Math.sin(t * 3.8) * 0.045 : 0
-      leftArm.current.rotation.x = THREE.MathUtils.damp(leftArm.current.rotation.x, sway + speakLift, 4, delta)
-      rightArm.current.rotation.x = THREE.MathUtils.damp(rightArm.current.rotation.x, -sway + speakLift, 4, delta)
+      const sway = Math.sin(t * 1.1 + 0.6) * 0.045
+      const speakLift = expression === 'speaking' ? Math.sin(t * 3.6) * 0.06 : 0
+      leftArm.current.rotation.x = THREE.MathUtils.damp(leftArm.current.rotation.x, sway + speakLift, 3.6, delta)
+      rightArm.current.rotation.x = THREE.MathUtils.damp(rightArm.current.rotation.x, -sway + speakLift * 0.82, 3.6, delta)
+      leftArm.current.rotation.z = THREE.MathUtils.damp(leftArm.current.rotation.z, -0.12 + Math.sin(t * 0.8) * 0.025, 3, delta)
+      rightArm.current.rotation.z = THREE.MathUtils.damp(rightArm.current.rotation.z, 0.12 - Math.sin(t * 0.8) * 0.025, 3, delta)
     }
 
     // Core & levitation gyro rotation
     if (coreRing.current) {
       const speed = expression === 'thinking' ? 1.8 : expression === 'speaking' ? 1.1 : 0.45
       coreRing.current.rotation.z += delta * speed
+      const pulse = expression === 'speaking' ? 1 + Math.sin(t * 5.6) * 0.08 : 1 + Math.sin(t * 1.8) * 0.025
+      coreRing.current.scale.setScalar(THREE.MathUtils.damp(coreRing.current.scale.x, pulse, 6, delta))
     }
     if (hoverRing.current) {
       hoverRing.current.rotation.z -= delta * 0.65
     }
 
     // Natural blink + expression eye scaling
-    const blinkCycle = t % 4.6
-    const isBlinking = blinkCycle > 4.44 && expression === 'idle'
-    const baseEyeY = isBlinking ? 0.12 : expression === 'thinking' ? 0.52 : 1
+    const blinkCycle = t % 4.8
+    const blinkDistance = Math.abs(blinkCycle - 4.62)
+    const blinkAmount = blinkDistance < 0.12 ? 1 - blinkDistance / 0.12 : 0
+    const idleEyeHeight = 1 - blinkAmount * 0.88
+    const baseEyeY = expression === 'thinking' ? 0.58 : idleEyeHeight
     if (eyeLeft.current && eyeRight.current) {
       eyeLeft.current.scale.y = THREE.MathUtils.damp(eyeLeft.current.scale.y, baseEyeY, 18, delta)
       eyeRight.current.scale.y = THREE.MathUtils.damp(eyeRight.current.scale.y, baseEyeY, 18, delta)
     }
 
-    // Voice equalizer bars
+    // El ecualizador hace que el rostro parezca responder al diálogo.
     voiceBars.current.forEach((bar, i) => {
       if (!bar) return
       let targetScaleY = 0.28
@@ -90,8 +106,7 @@ export const RobotAvatar = ({ agent, expression }: RobotAvatarProps) => {
   const eyeIntensity = expression === 'thinking' ? 2.4 : expression === 'speaking' ? 2.1 : 1.55
 
   return (
-    <Float floatIntensity={0.28} rotationIntensity={0.06} speed={1.3}>
-      <group ref={robot} position={[0, -0.95, 0]}>
+    <group ref={robot} position={[0, -0.95, 0]}>
         {/* HEAD */}
         <group ref={head} position={[0, 1.72, 0]}>
           {/* Outer cranial armor */}
@@ -216,7 +231,7 @@ export const RobotAvatar = ({ agent, expression }: RobotAvatarProps) => {
         </group>
 
         {/* TORSO & CHEST CORE */}
-        <group position={[0, 0.06, 0]}>
+        <group position={[0, 0.06, 0]} ref={torso}>
           {/* Inner chassis */}
           <mesh castShadow>
             <cylinderGeometry args={[0.74, 0.56, 1.38, 24]} />
@@ -350,6 +365,5 @@ export const RobotAvatar = ({ agent, expression }: RobotAvatarProps) => {
           </mesh>
         </group>
       </group>
-    </Float>
   )
 }

@@ -10,6 +10,7 @@
     "test": "node scripts/run-simulated-agent-tests.mjs"
   },
   "dependencies": {
+    "@pixiv/three-vrm": "^3.6.1",
     "@react-three/drei": "^10.7.6",
     "@react-three/fiber": "^9.3.0",
     "@tailwindcss/vite": "^4.1.13",

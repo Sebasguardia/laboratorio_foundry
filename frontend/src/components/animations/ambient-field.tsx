@@ -29,8 +29,16 @@ export const AmbientField = ({ accent }: AmbientFieldProps) => {
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
       <motion.div className="absolute size-[440px] rounded-full blur-[110px]" style={{ background: accent, opacity: 0.15, x: smoothX, y: smoothY }} />
-      <div className="absolute -left-52 top-[14%] size-[420px] rounded-full bg-[var(--glow-nova)] opacity-50 blur-[120px]" />
-      <div className="absolute -right-52 bottom-[4%] size-[470px] rounded-full bg-[var(--glow-mia)] opacity-45 blur-[130px]" />
+      <motion.div
+        animate={reducedMotion ? undefined : { rotate: [0, 18, -8, 0], scale: [1, 1.13, 0.96, 1], x: [0, 70, 25, 0], y: [0, -55, 18, 0] }}
+        className="absolute -left-52 top-[14%] size-[420px] rounded-full bg-[var(--glow-nova)] opacity-60 blur-[120px]"
+        transition={{ duration: 15, ease: 'easeInOut', repeat: Infinity }}
+      />
+      <motion.div
+        animate={reducedMotion ? undefined : { rotate: [0, -16, 9, 0], scale: [1, 0.93, 1.12, 1], x: [0, -55, -12, 0], y: [0, 42, -20, 0] }}
+        className="absolute -right-52 bottom-[4%] size-[470px] rounded-full bg-[var(--glow-mia)] opacity-58 blur-[130px]"
+        transition={{ duration: 18, ease: 'easeInOut', repeat: Infinity }}
+      />
       {particles.map(([left, top, scale, delay], index) => (
         <motion.span
           animate={reducedMotion ? undefined : { opacity: [0.12, 0.58, 0.12], y: [0, -28 * scale, 0] }}

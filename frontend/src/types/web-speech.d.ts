@@ -8,6 +8,7 @@ interface AppSpeechRecognitionResult {
 }
 
 interface AppSpeechRecognitionEvent extends Event {
+  resultIndex: number
   results: ArrayLike<AppSpeechRecognitionResult>
 }
 

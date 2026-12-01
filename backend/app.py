@@ -11,6 +11,7 @@ FRONTEND_DIST = Path(__file__).resolve().parents[1] / "frontend" / "dist"
 
 from config import Config
 from routes.chat_routes import create_chat_blueprint
+from routes.speech_routes import create_speech_blueprint
 from services.foundry_service import FoundryService
 
 
@@ -28,6 +29,7 @@ def create_app(foundry_service: FoundryService | None = None) -> Flask:
         vary_header=True,
     )
     app.register_blueprint(create_chat_blueprint(foundry_service))
+    app.register_blueprint(create_speech_blueprint())
 
     if FRONTEND_DIST.is_dir():
         @app.get("/")

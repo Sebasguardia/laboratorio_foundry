@@ -4,10 +4,10 @@
   --canvas: #080a10;
   --surface-base: #11141d;
   --surface-raised: #171b27;
-  --surface-float: rgba(23, 27, 39, 0.82);
-  --surface-soft: rgba(255, 255, 255, 0.045);
-  --line-subtle: rgba(219, 226, 255, 0.1);
-  --line-strong: rgba(219, 226, 255, 0.2);
+  --surface-float: rgba(18, 22, 34, 0.5);
+  --surface-soft: rgba(255, 255, 255, 0.065);
+  --line-subtle: rgba(219, 226, 255, 0.16);
+  --line-strong: rgba(219, 226, 255, 0.28);
   --text-primary: #f5f7ff;
   --text-secondary: #a6aec2;
   --text-muted: #687187;
@@ -20,6 +20,11 @@
   --focus-ring: #a78bfa;
   --glow-nova: rgba(167, 139, 250, 0.32);
   --glow-mia: rgba(34, 211, 238, 0.25);
+  --backdrop-start: #06070d;
+  --backdrop-middle: #131326;
+  --backdrop-end: #061116;
+  --backdrop-dot: rgba(255, 255, 255, 0.13);
+  --backdrop-ring: rgba(255, 255, 255, 0.11);
   --shadow-soft: 0 16px 50px rgba(0, 0, 0, 0.24);
   --shadow-float: 0 26px 80px rgba(0, 0, 0, 0.42);
 }
@@ -29,10 +34,10 @@
   --canvas: #f5f6fb;
   --surface-base: #ffffff;
   --surface-raised: #f9faff;
-  --surface-float: rgba(255, 255, 255, 0.82);
-  --surface-soft: rgba(40, 48, 80, 0.045);
-  --line-subtle: rgba(35, 45, 75, 0.1);
-  --line-strong: rgba(35, 45, 75, 0.18);
+  --surface-float: rgba(255, 255, 255, 0.62);
+  --surface-soft: rgba(255, 255, 255, 0.42);
+  --line-subtle: rgba(35, 45, 75, 0.14);
+  --line-strong: rgba(35, 45, 75, 0.24);
   --text-primary: #151929;
   --text-secondary: #566078;
   --text-muted: #7a849a;
@@ -45,6 +50,11 @@
   --focus-ring: #7356d9;
   --glow-nova: rgba(115, 86, 217, 0.18);
   --glow-mia: rgba(8, 145, 178, 0.15);
+  --backdrop-start: #f7f8fe;
+  --backdrop-middle: #eef1fb;
+  --backdrop-end: #f9fcff;
+  --backdrop-dot: rgba(49, 62, 100, 0.16);
+  --backdrop-ring: rgba(67, 83, 126, 0.16);
   --shadow-soft: 0 16px 48px rgba(24, 31, 55, 0.1);
   --shadow-float: 0 28px 70px rgba(24, 31, 55, 0.14);
 }

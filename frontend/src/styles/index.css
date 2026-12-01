@@ -31,6 +31,216 @@ button { -webkit-tap-highlight-color: transparent; }
 
 #root { min-height: 100vh; }
 
+.react-bits-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 15% 18%, rgba(167, 139, 250, 0.13), transparent 28%),
+    radial-gradient(circle at 84% 76%, rgba(34, 211, 238, 0.12), transparent 29%),
+    linear-gradient(120deg, var(--backdrop-start) 0%, var(--backdrop-middle) 47%, var(--backdrop-end) 100%);
+  background-size: 145% 145%;
+  animation: backdrop-pan 18s ease-in-out infinite alternate;
+}
+
+.react-bits-backdrop::before {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--backdrop-dot) 0.7px, transparent 0.8px);
+  background-position: 0 0;
+  background-size: 23px 23px;
+  content: '';
+  mask-image: linear-gradient(120deg, transparent 4%, black 33%, black 68%, transparent 96%);
+  opacity: 0.26;
+  animation: star-field-drift 26s linear infinite;
+}
+
+.react-bits-beam,
+.react-bits-orb {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+
+.react-bits-beam {
+  width: 52vw;
+  height: 22vw;
+  border-radius: 999px;
+  filter: blur(42px);
+  opacity: 0.23;
+}
+
+.react-bits-beam-a {
+  top: 7%;
+  left: -17%;
+  background: linear-gradient(90deg, transparent, var(--violet), transparent);
+  transform: rotate(-28deg);
+  animation: beam-sweep-a 15s ease-in-out infinite;
+}
+
+.react-bits-beam-b {
+  right: -19%;
+  bottom: 7%;
+  background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  transform: rotate(26deg);
+  animation: beam-sweep-b 18s ease-in-out infinite;
+}
+
+.react-bits-orb {
+  width: 32rem;
+  height: 32rem;
+  border: 1px solid var(--backdrop-ring);
+  border-radius: 50%;
+  box-shadow: inset 0 0 70px rgba(167, 139, 250, 0.16), 0 0 80px rgba(34, 211, 238, 0.1);
+  opacity: 0.45;
+}
+
+.react-bits-orb-a { top: -18rem; right: 11%; animation: orbit-float-a 17s ease-in-out infinite; }
+.react-bits-orb-b { bottom: -22rem; left: 8%; animation: orbit-float-b 20s ease-in-out infinite; }
+
+/* Fondo de orbes y retícula de vidrio, inspirado en interfaces React modernas. */
+.glass-grid::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image: linear-gradient(rgba(167, 139, 250, 0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(34, 211, 238, 0.04) 1px, transparent 1px);
+  background-position: center;
+  background-size: 54px 54px;
+  content: '';
+  mask-image: radial-gradient(ellipse at center, black, transparent 74%);
+  animation: glass-grid-drift 22s linear infinite;
+  pointer-events: none;
+}
+
+.glass-panel {
+  background-color: var(--surface-float);
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.115), transparent 34%, rgba(167, 139, 250, 0.045) 72%, rgba(34, 211, 238, 0.075));
+  border: 1px solid var(--line-subtle);
+  box-shadow: var(--shadow-soft), inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(255, 255, 255, 0.035);
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  transition: border-color 260ms ease, box-shadow 260ms ease, transform 260ms ease;
+}
+
+.glass-panel:hover {
+  border-color: var(--line-strong);
+  box-shadow: var(--shadow-float), inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 0 1px rgba(167, 139, 250, 0.04);
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+
+.glass-grid::after {
+  position: fixed;
+  inset: -30%;
+  z-index: -2;
+  background: conic-gradient(from 100deg at 50% 50%, rgba(167, 139, 250, 0.16), transparent 16%, rgba(34, 211, 238, 0.12) 34%, transparent 50%, rgba(139, 92, 246, 0.13) 69%, transparent 82%);
+  filter: blur(82px);
+  content: '';
+  animation: aura-orbit 20s linear infinite;
+  pointer-events: none;
+}
+
+@media (min-width: 1280px) {
+  .resizable-layout {
+    grid-template-columns: var(--rail-width) 14px minmax(460px, 1fr) 14px var(--chat-width);
+  }
+}
+
+.resize-handle {
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  min-width: 14px;
+  color: var(--text-muted);
+  cursor: col-resize;
+  touch-action: none;
+  transition: color 180ms ease;
+}
+
+.resize-handle::before {
+  width: 3px;
+  height: 58px;
+  border-radius: 999px;
+  background: var(--line-subtle);
+  box-shadow: 0 0 18px transparent;
+  content: '';
+  transition: background 180ms ease, box-shadow 180ms ease, height 180ms ease;
+}
+
+.resize-handle svg { position: absolute; opacity: 0; transition: opacity 180ms ease; }
+
+.resize-handle:hover,
+.resize-handle:focus-visible { color: var(--text-primary); }
+
+.resize-handle:hover::before,
+.resize-handle:focus-visible::before {
+  height: 82px;
+  background: linear-gradient(var(--violet), var(--cyan));
+  box-shadow: 0 0 18px var(--glow-mia);
+}
+
+.resize-handle:hover svg,
+.resize-handle:focus-visible svg { opacity: 1; }
+
+@keyframes glass-grid-drift {
+  to { background-position: 54px 54px; }
+}
+
+@keyframes aura-orbit {
+  to { transform: rotate(360deg) scale(1.08); }
+}
+
+@keyframes backdrop-pan {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
+
+@keyframes star-field-drift {
+  to { background-position: 230px 184px; }
+}
+
+@keyframes beam-sweep-a {
+  0%, 100% { translate: -8% 0; opacity: 0.15; }
+  50% { translate: 24% 14%; opacity: 0.32; }
+}
+
+@keyframes beam-sweep-b {
+  0%, 100% { translate: 12% 0; opacity: 0.14; }
+  50% { translate: -22% -18%; opacity: 0.3; }
+}
+
+@keyframes orbit-float-a {
+  0%, 100% { transform: rotate(0deg) translate3d(0, 0, 0) scale(1); }
+  50% { transform: rotate(18deg) translate3d(-45px, 32px, 0) scale(1.08); }
+}
+
+@keyframes orbit-float-b {
+  0%, 100% { transform: rotate(0deg) translate3d(0, 0, 0) scale(0.9); }
+  50% { transform: rotate(-20deg) translate3d(54px, -45px, 0) scale(1.03); }
+}
+
+/* El modo voz no crea un segundo WebGL. El escenario que ya está cargado se
+   lleva al viewport y el HUD normal se oculta; así solo queda el avatar. */
+body.voice-mode-active { overflow: hidden; }
+
+body.voice-mode-active [data-avatar-stage] {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 90 !important;
+  min-height: 100vh !important;
+  height: 100vh !important;
+  border: 0 !important;
+}
+
+body.voice-mode-active [data-avatar-hud] { visibility: hidden; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
