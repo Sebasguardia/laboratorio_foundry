@@ -150,6 +150,8 @@ button { -webkit-tap-highlight-color: transparent; }
   .resizable-layout {
     grid-template-columns: var(--rail-width) 14px minmax(460px, 1fr) 14px var(--chat-width);
   }
+
+  .resizable-layout > [data-entrance] { min-width: 0; }
 }
 
 .resize-handle {

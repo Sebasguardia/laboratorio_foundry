@@ -137,7 +137,7 @@ function App() {
   }
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[var(--canvas)] text-[var(--text-primary)] xl:h-screen xl:min-h-0">
+    <main className="relative min-h-screen overflow-x-hidden bg-[var(--canvas)] text-[var(--text-primary)] xl:h-screen xl:min-h-0 xl:overflow-hidden">
       <div aria-hidden="true" className="react-bits-backdrop">
         <span className="react-bits-beam react-bits-beam-a" />
         <span className="react-bits-beam react-bits-beam-b" />
@@ -149,11 +149,11 @@ function App() {
       <section className="relative z-10 flex min-h-screen w-full flex-col overflow-hidden xl:h-screen xl:min-h-0" ref={shell}>
         <div className="shrink-0" data-entrance><AppHeader theme={theme} onToggleTheme={toggleTheme} /></div>
         <div className="glass-grid resizable-layout grid min-h-0 flex-1 gap-4 p-3 pt-0 sm:gap-5 sm:p-4 sm:pt-0 lg:grid-cols-[230px_minmax(0,1fr)] xl:gap-0 xl:p-5 xl:pt-0" style={{ '--rail-width': `${panelSizes.rail}px`, '--chat-width': `${panelSizes.chat}px` } as CSSProperties}>
-          <div className="min-h-0 lg:row-start-1 xl:overflow-hidden" data-entrance><AgentRail activeAgentId={activeAgentId} activeChatId={activeChat.id} chatSessions={activeSessions} onCreateChat={createChat} onSelectAgent={setActiveAgentId} onSelectChat={selectChat} /></div>
+          <div className="min-h-0 min-w-0 lg:row-start-1 xl:row-auto xl:overflow-hidden" data-entrance><AgentRail activeAgentId={activeAgentId} activeChatId={activeChat.id} chatSessions={activeSessions} onCreateChat={createChat} onSelectAgent={setActiveAgentId} onSelectChat={selectChat} /></div>
           <button aria-label="Ajustar ancho del panel de especialistas" className="resize-handle hidden xl:flex" onKeyDown={(event) => { if (event.key === 'ArrowLeft') resizeWithKeyboard('rail', -1); if (event.key === 'ArrowRight') resizeWithKeyboard('rail', 1) }} onPointerDown={(event) => beginResize('rail', event)} type="button"><GripVertical size={15} aria-hidden="true" /></button>
-          <div className="min-h-0 lg:row-start-1 xl:overflow-hidden" data-entrance><Suspense fallback={<div aria-label="Cargando escenario 3D" className="grid min-h-[500px] place-items-center bg-[var(--canvas)] text-sm text-[var(--text-muted)] xl:h-full xl:min-h-0">Preparando escenario 3D…</div>}><AvatarStage agent={activeAgent} theme={theme} voiceExpression={voiceExpression} /></Suspense></div>
+          <div className="min-h-0 min-w-0 lg:row-start-1 xl:row-auto xl:overflow-hidden" data-entrance><Suspense fallback={<div aria-label="Cargando escenario 3D" className="grid min-h-[360px] place-items-center bg-[var(--canvas)] text-sm text-[var(--text-muted)] sm:min-h-[500px] xl:h-full xl:min-h-0">Preparando escenario 3D…</div>}><AvatarStage agent={activeAgent} theme={theme} voiceExpression={voiceExpression} /></Suspense></div>
           <button aria-label="Ajustar ancho del panel de conversación" className="resize-handle hidden xl:flex" onKeyDown={(event) => { if (event.key === 'ArrowLeft') resizeWithKeyboard('chat', 1); if (event.key === 'ArrowRight') resizeWithKeyboard('chat', -1) }} onPointerDown={(event) => beginResize('chat', event)} type="button"><GripVertical size={15} aria-hidden="true" /></button>
-          <div className="min-h-0 lg:col-span-2 xl:col-span-1 xl:overflow-hidden" data-entrance><ChatPanel agent={activeAgent} chat={activeChat} onAvatarExpressionChange={setVoiceExpression} onMessagesChange={updateMessages} theme={theme} /></div>
+          <div className="min-h-0 min-w-0 lg:col-span-2 xl:col-span-1 xl:overflow-hidden" data-entrance><ChatPanel agent={activeAgent} chat={activeChat} onAvatarExpressionChange={setVoiceExpression} onMessagesChange={updateMessages} theme={theme} /></div>
         </div>
       </section>
     </main>
