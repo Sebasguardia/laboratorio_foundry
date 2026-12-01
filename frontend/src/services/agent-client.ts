@@ -1,6 +1,7 @@
 import type { AgentId } from '../types/agent'
 
-const apiBaseUrl = (import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:5000').replace(/\/$/, '')
+const defaultApiBaseUrl = import.meta.env.PROD ? '' : 'http://127.0.0.1:5000'
+const apiBaseUrl = (import.meta.env.VITE_API_URL ?? defaultApiBaseUrl).replace(/\/$/, '')
 
 export class AgentApiError extends Error {
   constructor(message: string, public readonly status?: number) {
