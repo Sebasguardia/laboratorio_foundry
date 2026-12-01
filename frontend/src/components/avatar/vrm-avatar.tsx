@@ -14,7 +14,7 @@ interface VrmAvatarProps {
 
 const AVATAR_URLS: Record<AgentProfile['id'], string> = {
   nova: '/avatars/nova.vrm',
-  mia: '/avatars/mia.vrm',
+  mia: '/avatars/miav2.vrm',
 }
 
 const FLOOR_Y = -2.28

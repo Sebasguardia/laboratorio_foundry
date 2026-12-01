@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import type { AgentProfile } from '../../types/agent'
 import type { Theme } from '../../types/theme'
-import { AvatarCanvas } from './avatar-canvas'
+import { AvatarCanvas, type AvatarScene } from './avatar-canvas'
 import type { AvatarExpression } from './robot-avatar'
 
 interface AvatarStageProps {
@@ -18,8 +18,15 @@ const expressions: Array<{ id: AvatarExpression; label: string }> = [
   { id: 'speaking', label: 'Hablando' },
 ]
 
+const scenes: Array<{ id: AvatarScene; label: string }> = [
+  { id: 'studio', label: 'Estudio' },
+  { id: 'cyber', label: 'Ciber' },
+  { id: 'warm', label: 'Cálido' },
+]
+
 export const AvatarStage = ({ agent, theme, voiceExpression }: AvatarStageProps) => {
   const [expression, setExpression] = useState<AvatarExpression>('idle')
+  const [scene, setScene] = useState<AvatarScene>('studio')
   const isNova = agent.id === 'nova'
   const accent = isNova ? 'var(--violet)' : 'var(--cyan)'
   const displayedExpression = voiceExpression ?? expression
@@ -36,7 +43,7 @@ export const AvatarStage = ({ agent, theme, voiceExpression }: AvatarStageProps)
         initial={reducedMotion ? false : { opacity: 0, scale: 0.985 }}
         transition={{ duration: reducedMotion ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}
       >
-        <AvatarCanvas agent={agent} expression={displayedExpression} theme={theme} />
+        <AvatarCanvas agent={agent} expression={displayedExpression} scene={scene} theme={theme} />
       </motion.div>
 
       <div className="pointer-events-none relative z-20 flex w-full flex-1 flex-col justify-between gap-2 p-3 sm:p-7" data-avatar-hud>
@@ -45,9 +52,18 @@ export const AvatarStage = ({ agent, theme, voiceExpression }: AvatarStageProps)
             <p className="text-[9px] font-bold tracking-[0.18em] text-[var(--text-muted)] sm:text-[10px]">AVATAR ACTIVO</p>
             <h1 className="mt-0.5 text-sm font-semibold tracking-tight sm:mt-1 sm:text-lg">{agent.name} <span className="font-normal text-[var(--text-secondary)]">/ {agent.role}</span></h1>
           </div>
-          <div className="hidden items-center gap-2 rounded-full border border-[var(--line-subtle)] bg-[var(--surface-float)] px-3 py-1.5 text-xs text-[var(--text-secondary)] backdrop-blur-md sm:flex">
-            <span className="size-1.5 rounded-full" style={{ background: accent, boxShadow: `0 0 14px ${accent}` }} />
-            Seguimiento activo
+          <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-[var(--line-subtle)] bg-[var(--surface-float)] p-1 text-[11px] backdrop-blur-md">
+            {scenes.map((item) => (
+              <button
+                aria-pressed={scene === item.id}
+                className={`rounded-full px-2.5 py-1 font-medium transition ${scene === item.id ? 'bg-[var(--surface-raised)] text-[var(--text-primary)] shadow-[var(--shadow-soft)]' : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'}`}
+                key={item.id}
+                onClick={() => setScene(item.id)}
+                type="button"
+              >
+                {item.label}
+              </button>
+            ))}
           </div>
         </div>
 

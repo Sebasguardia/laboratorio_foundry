@@ -7,17 +7,25 @@ import type { Theme } from '../../types/theme'
 import { RobotAvatar, type AvatarExpression } from './robot-avatar'
 import { VrmAvatar } from './vrm-avatar'
 
+export type AvatarScene = 'studio' | 'cyber' | 'warm'
+
 interface AvatarCanvasProps {
   agent: AgentProfile
   expression: AvatarExpression
+  scene?: AvatarScene
   theme: Theme
 }
 
-export const AvatarCanvas = ({ agent, expression, theme }: AvatarCanvasProps) => {
+export const AvatarCanvas = ({ agent, expression, scene = 'studio', theme }: AvatarCanvasProps) => {
   const isNova = agent.id === 'nova'
   const isMia = agent.id === 'mia'
   const accent = isNova ? '#b79aff' : '#2ae4f2'
-  const background = theme === 'dark' ? '#080a10' : '#eef0f7'
+  const background =
+    scene === 'cyber'
+      ? theme === 'dark' ? '#050814' : '#e0e7ff'
+      : scene === 'warm'
+        ? theme === 'dark' ? '#140c08' : '#f7efe6'
+        : theme === 'dark' ? '#080a10' : '#eef0f7'
   const [vrmFailed, setVrmFailed] = useState(false)
   const handleVrmError = useCallback(() => setVrmFailed(true), [])
 
@@ -25,7 +33,7 @@ export const AvatarCanvas = ({ agent, expression, theme }: AvatarCanvasProps) =>
 
   return (
     <Canvas
-      camera={{ position: isMia ? [0, 0.75, 4] : [0, -0.1, 8.4], fov: isNova ? 34 : 32 }}
+      camera={{ position: isMia ? [0, 0.85, 5.6] : [0, 0.1, 10.6], fov: 36 }}
       dpr={[0.75, 1]}
       gl={{ antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: false, stencil: false }}
       performance={{ min: 0.6 }}

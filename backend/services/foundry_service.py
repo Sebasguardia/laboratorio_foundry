@@ -3,7 +3,7 @@ from __future__ import annotations
 import os
 import logging
 from pathlib import Path
-from typing import Literal
+from typing import Iterator, Literal
 
 from azure.ai.projects import AIProjectClient
 from azure.core.exceptions import AzureError
@@ -53,8 +53,18 @@ class FoundryService:
             "mia": Config.FOUNDRY_MIA_AGENT,
         }
 
-    def ask(self, agent_id: AgentId, message: str) -> str:
+    def ask(self, agent_id: AgentId, message: str, previous_response_id: str | None = None) -> str:
         """Envía una única consulta a NOVA o MIA y devuelve solo el texto generado."""
+        reply, _ = self.ask_with_context(agent_id, message, previous_response_id=previous_response_id)
+        return reply
+
+    def ask_with_context(
+        self,
+        agent_id: AgentId,
+        message: str,
+        previous_response_id: str | None = None,
+    ) -> tuple[str, str | None]:
+        """Envía una consulta a NOVA o MIA y devuelve (texto, response_id)."""
         prompt = message.strip()
         if not prompt:
             raise ValueError("El mensaje no puede estar vacío.")
@@ -65,17 +75,18 @@ class FoundryService:
         if not self._endpoint:
             raise FoundryConfigurationError("No se configuró FOUNDRY_PROJECT_ENDPOINT.")
 
+        kwargs: dict[str, object] = {"input": prompt}
+        if previous_response_id:
+            kwargs["previous_response_id"] = previous_response_id
+
         try:
-            # No se envía previous_response_id ni conversation_id: cada consulta es independiente.
             with AIProjectClient(
                 endpoint=self._endpoint,
                 credential=_create_credential(),
-                # El enrutamiento por nombre hacia un agente de Foundry usa el
-                # protocolo de vista previa del SDK actual.
                 allow_preview=True,
             ) as project_client:
                 with project_client.get_openai_client(agent_name=agent_reference) as openai_client:
-                    response = openai_client.responses.create(input=prompt)
+                    response = openai_client.responses.create(**kwargs)
         except (AzureError, OpenAIError) as error:
             LOGGER.warning(
                 "Foundry request failed [type=%s, status=%s]",
@@ -88,4 +99,52 @@ class FoundryService:
         if not reply:
             raise FoundryServiceError("El agente no devolvió contenido de texto.")
 
-        return reply
+        return reply, getattr(response, "id", None)
+
+    def stream_ask(
+        self,
+        agent_id: AgentId,
+        message: str,
+        previous_response_id: str | None = None,
+    ) -> Iterator[tuple[str, str | None]]:
+        """Transmite fragmentos de texto desde NOVA o MIA y al final entrega el response_id."""
+        prompt = message.strip()
+        if not prompt:
+            raise ValueError("El mensaje no puede estar vacío.")
+
+        agent_reference = self._agents.get(agent_id)
+        if not agent_reference:
+            raise FoundryConfigurationError(f"No se configuró el agente '{agent_id}'.")
+        if not self._endpoint:
+            raise FoundryConfigurationError("No se configuró FOUNDRY_PROJECT_ENDPOINT.")
+
+        kwargs: dict[str, object] = {"input": prompt, "stream": True}
+        if previous_response_id:
+            kwargs["previous_response_id"] = previous_response_id
+
+        try:
+            with AIProjectClient(
+                endpoint=self._endpoint,
+                credential=_create_credential(),
+                allow_preview=True,
+            ) as project_client:
+                with project_client.get_openai_client(agent_name=agent_reference) as openai_client:
+                    stream = openai_client.responses.create(**kwargs)
+                    response_id: str | None = None
+                    for event in stream:
+                        event_type = getattr(event, "type", "")
+                        if event_type == "response.output_text.delta":
+                            delta = getattr(event, "delta", "")
+                            if delta:
+                                yield delta, None
+                        elif event_type == "response.completed":
+                            resp = getattr(event, "response", None)
+                            response_id = getattr(resp, "id", None)
+                    yield "", response_id
+        except (AzureError, OpenAIError) as error:
+            LOGGER.warning(
+                "Foundry stream failed [type=%s, status=%s]",
+                type(error).__name__,
+                getattr(error, "status_code", "n/a"),
+            )
+            raise FoundryServiceError("No fue posible comunicarse con Microsoft Foundry.") from error

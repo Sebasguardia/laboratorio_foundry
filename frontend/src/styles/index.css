@@ -241,7 +241,28 @@ body.voice-mode-active [data-avatar-stage] {
   border: 0 !important;
 }
 
+body.voice-mode-active main [data-entrance] {
+  transform: none !important;
+}
+
+body.voice-mode-active [data-avatar-stage] {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 90 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  border-radius: 0 !important;
+}
+
 body.voice-mode-active [data-avatar-hud] { visibility: hidden; }
+
+body.voice-mode-active main header,
+body.voice-mode-active main [data-entrance]:not(:has([data-avatar-stage])),
+body.voice-mode-active main .resize-handle {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

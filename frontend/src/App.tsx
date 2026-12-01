@@ -76,6 +76,26 @@ function App() {
     selectChat(session.id)
   }
 
+  const renameChat = (chatId: string, title: string) => {
+    const cleaned = title.trim()
+    if (!cleaned) return
+    updateAgentSessions(activeAgentId, (sessions) =>
+      sessions.map((session) => (session.id === chatId ? { ...session, title: cleaned } : session)),
+    )
+  }
+
+  const deleteChat = (chatId: string) => {
+    const remaining = activeSessions.filter((session) => session.id !== chatId)
+    if (remaining.length === 0) {
+      const fresh = createChatSession({ id: `greeting-${Date.now()}`, role: 'assistant', content: activeAgent.greeting })
+      updateAgentSessions(activeAgentId, () => [fresh])
+      selectChat(fresh.id)
+      return
+    }
+    updateAgentSessions(activeAgentId, () => remaining)
+    if (activeChatId === chatId) selectChat(remaining[0]!.id)
+  }
+
   const updateMessages = (messages: ChatMessage[]) => {
     const now = Date.now()
     updateAgentSessions(activeAgentId, (sessions) => sessions.map((session) => session.id === activeChat.id
@@ -149,7 +169,7 @@ function App() {
       <section className="relative z-10 flex min-h-screen w-full flex-col overflow-hidden xl:h-screen xl:min-h-0" ref={shell}>
         <div className="shrink-0" data-entrance><AppHeader theme={theme} onToggleTheme={toggleTheme} /></div>
         <div className="glass-grid resizable-layout grid min-h-0 flex-1 gap-4 p-3 pt-0 sm:gap-5 sm:p-4 sm:pt-0 lg:grid-cols-[230px_minmax(0,1fr)] xl:gap-0 xl:p-5 xl:pt-0" style={{ '--rail-width': `${panelSizes.rail}px`, '--chat-width': `${panelSizes.chat}px` } as CSSProperties}>
-          <div className="min-h-0 min-w-0 lg:row-start-1 xl:row-auto xl:overflow-hidden" data-entrance><AgentRail activeAgentId={activeAgentId} activeChatId={activeChat.id} chatSessions={activeSessions} onCreateChat={createChat} onSelectAgent={setActiveAgentId} onSelectChat={selectChat} /></div>
+          <div className="min-h-0 min-w-0 lg:row-start-1 xl:row-auto xl:overflow-hidden" data-entrance><AgentRail activeAgentId={activeAgentId} activeChatId={activeChat.id} chatSessions={activeSessions} onCreateChat={createChat} onDeleteChat={deleteChat} onRenameChat={renameChat} onSelectAgent={setActiveAgentId} onSelectChat={selectChat} /></div>
           <button aria-label="Ajustar ancho del panel de especialistas" className="resize-handle hidden xl:flex" onKeyDown={(event) => { if (event.key === 'ArrowLeft') resizeWithKeyboard('rail', -1); if (event.key === 'ArrowRight') resizeWithKeyboard('rail', 1) }} onPointerDown={(event) => beginResize('rail', event)} type="button"><GripVertical size={15} aria-hidden="true" /></button>
           <div className="min-h-0 min-w-0 lg:row-start-1 xl:row-auto xl:overflow-hidden" data-entrance><Suspense fallback={<div aria-label="Cargando escenario 3D" className="grid min-h-[360px] place-items-center bg-[var(--canvas)] text-sm text-[var(--text-muted)] sm:min-h-[500px] xl:h-full xl:min-h-0">Preparando escenario 3D…</div>}><AvatarStage agent={activeAgent} theme={theme} voiceExpression={voiceExpression} /></Suspense></div>
           <button aria-label="Ajustar ancho del panel de conversación" className="resize-handle hidden xl:flex" onKeyDown={(event) => { if (event.key === 'ArrowLeft') resizeWithKeyboard('chat', 1); if (event.key === 'ArrowRight') resizeWithKeyboard('chat', -1) }} onPointerDown={(event) => beginResize('chat', event)} type="button"><GripVertical size={15} aria-hidden="true" /></button>

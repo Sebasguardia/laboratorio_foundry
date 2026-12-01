@@ -4,6 +4,8 @@ export interface ChatMessage {
   id: string
   role: MessageRole
   content: string
+  responseId?: string
+  feedback?: 'up' | 'down'
 }
 
 export interface ChatSession {
