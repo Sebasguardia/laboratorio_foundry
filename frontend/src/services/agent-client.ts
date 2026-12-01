@@ -1,6 +1,8 @@
 import type { AgentId } from '../types/agent'
 
-const apiBaseUrl = (import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:5000').replace(/\/$/, '')
+// En producción Flask sirve la interfaz y la API desde el mismo dominio.
+// VITE_API_URL solo es necesario durante el desarrollo con servidores separados.
+const apiBaseUrl = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
 
 export class AgentApiError extends Error {
   constructor(message: string, public readonly status?: number) {

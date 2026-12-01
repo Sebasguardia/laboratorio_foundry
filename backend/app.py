@@ -1,11 +1,13 @@
 from pathlib import Path
 
 from dotenv import load_dotenv
-from flask import Flask, jsonify
+from flask import Flask, abort, jsonify, send_from_directory
 from flask_cors import CORS
 from werkzeug.exceptions import HTTPException, RequestEntityTooLarge
 
 load_dotenv(Path(__file__).with_name(".env"))
+
+FRONTEND_DIST = Path(__file__).resolve().parents[1] / "frontend" / "dist"
 
 from config import Config
 from routes.chat_routes import create_chat_blueprint
@@ -26,6 +28,20 @@ def create_app(foundry_service: FoundryService | None = None) -> Flask:
         vary_header=True,
     )
     app.register_blueprint(create_chat_blueprint(foundry_service))
+
+    if FRONTEND_DIST.is_dir():
+        @app.get("/")
+        def serve_frontend():
+            return send_from_directory(FRONTEND_DIST, "index.html")
+
+        @app.get("/<path:asset_path>")
+        def serve_frontend_asset(asset_path: str):
+            if asset_path.startswith("api/"):
+                abort(404)
+            asset_file = FRONTEND_DIST / asset_path
+            if asset_file.is_file():
+                return send_from_directory(FRONTEND_DIST, asset_path)
+            return send_from_directory(FRONTEND_DIST, "index.html")
 
     @app.after_request
     def add_security_headers(response):
