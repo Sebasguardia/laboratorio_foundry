@@ -1,9 +1,10 @@
 from __future__ import annotations
 
+import json
 import os
 import logging
 from pathlib import Path
-from typing import Iterator, Literal
+from typing import Any, Iterator, Literal
 
 from azure.ai.projects import AIProjectClient
 from azure.core.exceptions import AzureError
@@ -11,6 +12,7 @@ from azure.identity import DefaultAzureCredential
 from openai import OpenAIError
 
 from config import Config
+from services.db_service import DatabaseUnavailableError, query_tasks
 
 AgentId = Literal["nova", "mia"]
 LOGGER = logging.getLogger(__name__)
@@ -33,6 +35,41 @@ def _create_credential() -> DefaultAzureCredential:
                 os.environ["PATH"] = os.pathsep.join([str(azure_cli_directory), *path_entries])
 
     return DefaultAzureCredential()
+
+
+def _build_mia_db_context(prompt: str) -> str:
+    """Consulta PostgreSQL de forma parametrizada para enriquecer la consulta de MIA."""
+    lowered = prompt.lower()
+    practicante = None
+    for name in (
+        "alfredo gonzales", "carlos yamacacho", "deivyd saul", "diego galarza",
+        "janeth saca", "maurice chavez", "sebastian guardia", "taylor aguirre", "yasumy pastor",
+    ):
+        if name in lowered:
+            practicante = name
+            break
+
+    estado = None
+    if "pendiente" in lowered:
+        estado = "Pendiente"
+    elif "finalizada" in lowered:
+        estado = "Finalizada"
+    elif "progreso" in lowered:
+        estado = "En progreso"
+
+    try:
+        data = query_tasks(practicante=practicante, estado=estado, limit=24)
+        return (
+            f"{prompt}\n\n"
+            "[CONTEXTO EN VIVO DE BASE DE DATOS POSTGRESQL (solo lectura)]\n"
+            f"{json.dumps(data, ensure_ascii=False)}"
+        )
+    except DatabaseUnavailableError:
+        return (
+            f"{prompt}\n\n"
+            "[CONTEXTO EN VIVO DE BASE DE DATOS POSTGRESQL]\n"
+            "Base de datos externa no disponible en este momento. No inventes datos."
+        )
 
 
 class FoundryConfigurationError(RuntimeError):
@@ -75,7 +112,8 @@ class FoundryService:
         if not self._endpoint:
             raise FoundryConfigurationError("No se configuró FOUNDRY_PROJECT_ENDPOINT.")
 
-        kwargs: dict[str, object] = {"input": prompt}
+        effective_prompt = _build_mia_db_context(prompt) if agent_id == "mia" and Config.DATABASE_URL else prompt
+        kwargs: dict[str, object] = {"input": effective_prompt}
         if previous_response_id:
             kwargs["previous_response_id"] = previous_response_id
 
@@ -117,6 +155,11 @@ class FoundryService:
             raise FoundryConfigurationError(f"No se configuró el agente '{agent_id}'.")
         if not self._endpoint:
             raise FoundryConfigurationError("No se configuró FOUNDRY_PROJECT_ENDPOINT.")
+
+        if agent_id == "mia" and Config.DATABASE_URL:
+            reply, response_id = self.ask_with_context(agent_id, prompt, previous_response_id=previous_response_id)
+            yield reply, response_id
+            return
 
         kwargs: dict[str, object] = {"input": prompt, "stream": True}
         if previous_response_id:

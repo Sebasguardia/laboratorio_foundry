@@ -18,6 +18,7 @@ class Config:
     # Se conserva el sufijo _ID como alternativa para compatibilidad con la configuración inicial.
     FOUNDRY_NOVA_AGENT = os.getenv("FOUNDRY_NOVA_AGENT_NAME") or os.getenv("FOUNDRY_NOVA_AGENT_ID", "")
     FOUNDRY_MIA_AGENT = os.getenv("FOUNDRY_MIA_AGENT_NAME") or os.getenv("FOUNDRY_MIA_AGENT_ID", "")
+    DATABASE_URL = os.getenv("DATABASE_URL", "")
     AZURE_SPEECH_KEY = os.getenv("AZURE_SPEECH_KEY", "")
     AZURE_SPEECH_REGION = os.getenv("AZURE_SPEECH_REGION", "")
     AZURE_SPEECH_NOVA_VOICE = os.getenv("AZURE_SPEECH_NOVA_VOICE", "es-PE-CamilaNeural")

@@ -88,7 +88,7 @@ export const AgentRail = ({
             <p className="text-[10px] font-bold tracking-[0.18em] text-[var(--text-muted)]">CHATS DE {agents[activeAgentId].name}</p>
             <p className="mt-1 text-[11px] text-[var(--text-muted)]">Guardados en este dispositivo</p>
           </div>
-          <button aria-label={`Crear nuevo chat con ${agents[activeAgentId].name}`} className="grid size-8 shrink-0 place-items-center rounded-lg text-white shadow-[0_8px_18px_var(--glow-mia)] transition hover:scale-105 hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)]" onClick={onCreateChat} style={{ background: `linear-gradient(135deg, ${agents[activeAgentId].accent}, var(--cyan))` }} title="Nuevo chat" type="button"><Plus size={16} aria-hidden="true" /></button>
+          <button aria-label={`Nueva conversación con ${agents[activeAgentId].name}`} className="grid size-8 shrink-0 place-items-center rounded-lg text-white shadow-[0_8px_18px_var(--glow-mia)] transition hover:scale-105 hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)]" onClick={onCreateChat} style={{ background: `linear-gradient(135deg, ${agents[activeAgentId].accent}, var(--cyan))` }} title="Nueva conversación" type="button"><Plus size={16} aria-hidden="true" /></button>
         </div>
 
         <div className="mb-2.5 flex items-center gap-2 rounded-xl border border-[var(--line-subtle)] bg-[var(--surface-soft)] px-2.5 py-1.5">

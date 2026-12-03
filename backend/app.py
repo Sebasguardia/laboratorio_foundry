@@ -10,15 +10,36 @@ load_dotenv(Path(__file__).with_name(".env"))
 FRONTEND_DIST = Path(__file__).resolve().parents[1] / "frontend" / "dist"
 
 from config import Config
+from db.models import db
 from routes.chat_routes import create_chat_blueprint
 from routes.speech_routes import create_speech_blueprint
 from services.foundry_service import FoundryService
+
+
+def _sqlalchemy_uri(raw_url: str) -> str:
+    if raw_url.startswith("postgresql://"):
+        return raw_url.replace("postgresql://", "postgresql+psycopg://", 1)
+    return raw_url
 
 
 def create_app(foundry_service: FoundryService | None = None) -> Flask:
     """Crea la aplicación Flask y registra sus rutas HTTP."""
     app = Flask(__name__)
     app.config.from_object(Config)
+    if Config.DATABASE_URL:
+        app.config["SQLALCHEMY_DATABASE_URI"] = _sqlalchemy_uri(Config.DATABASE_URL)
+        app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+        db.init_app(app)
+        with app.app_context():
+            try:
+                from db.models import TareaPracticante
+                from db.seed import seed_database
+
+                db.create_all()
+                if db.session.query(TareaPracticante).count() == 0:
+                    seed_database()
+            except Exception as error:
+                app.logger.warning("No se pudo inicializar/poblar la BD al iniciar: %s", error)
     CORS(
         app,
         resources={r"/api/*": {"origins": app.config["FRONTEND_ORIGINS"]}},

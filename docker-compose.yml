@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: mta_foundry_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: mta_foundry
+      POSTGRES_USER: mta_user
+      POSTGRES_PASSWORD: mta_pass_local
+    ports:
+      - "5439:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
